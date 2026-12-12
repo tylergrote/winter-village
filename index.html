@@ -158,7 +158,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #9fd0ff;outline-offse
     <p id="hubLine">Not connected.</p>
     <div class="row"><div><b>Motor on port A</b><small id="devA">Nothing detected yet</small></div><label class="tog"><input type="checkbox" id="useA"> Use</label><label class="tog"><input type="checkbox" id="revA"> Reverse</label></div>
     <div class="row"><div><b>Motor on port B</b><small id="devB">Nothing detected yet</small></div><label class="tog"><input type="checkbox" id="useB"> Use</label><label class="tog"><input type="checkbox" id="revB"> Reverse</label></div>
-    <p style="font-size:14px">If the train fights itself or won't move, one motor is facing backward: tick Reverse on that port.</p>
+    <p style="font-size:14px">If a motor's wheels spin backward against the train, tick Reverse on that port. If they spin the right way but slip, turn that port's power down here:</p>
+    <div class="sl"><label for="trimA">Port A power <span id="trimAV"></span></label><input type="range" id="trimA" min="40" max="100" step="1"></div>
+    <div class="sl"><label for="trimB">Port B power <span id="trimBV"></span></label><input type="range" id="trimB" min="40" max="100" step="1"><small>100% is full share. Lower the port whose wheels slip until both motors pull evenly.</small></div>
     <div class="sl"><label for="minP">Slowest speed <span id="minV"></span></label><input type="range" id="minP" min="15" max="60" step="1"><small>Speed 1 uses this much power. Raise it if the train won't start moving on 1.</small></div>
     <div class="sl"><label for="maxP">Top speed <span id="maxV"></span></label><input type="range" id="maxP" min="40" max="100" step="1"><small>Speed 8 uses this much power. Lower it if the train flies off the curves.</small></div>
     <div class="sl"><b>Speeding up and slowing down</b><div class="seg" id="accel"><button data-a="gentle">Gentle</button><button data-a="normal">Normal</button><button data-a="quick">Quick</button></div></div>
@@ -192,7 +194,7 @@ const SVC="00001623-1212-efde-1623-785feabcd123",CHR="00001624-1212-efde-1623-78
 const N=8,PORTS=[0,1],KEY="wv-train-controller-v1";
 const RATES={gentle:30,normal:65,quick:220};
 const TYPES={1:"Motor",2:"Train motor",8:"Lights",0x26:"Medium motor",0x27:"Boost motor",0x2e:"Large motor",0x2f:"XL motor",0x30:"Angular motor",0x31:"Angular motor",0x25:"Color sensor"};
-const DEF={useA:true,useB:true,revA:false,revB:false,min:30,max:80,accel:"normal",chuff:false};
+const DEF={useA:true,useB:true,revA:false,revB:false,trimA:100,trimB:100,min:30,max:80,accel:"normal",chuff:false};
 let cfg=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")for(const k in DEF)if(typeof s[k]===typeof DEF[k])cfg[k]=s[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
@@ -280,8 +282,8 @@ const target=()=>level===0?0:Math.sign(level)*Math.round(cfg.min+(Math.abs(level
 function out(p){
   const ok=state==="on";
   PORTS.forEach(port=>{
-    const use=port===0?cfg.useA:cfg.useB, rev=port===0?cfg.revA:cfg.revB;
-    if(ok&&use)motor(port,Math.max(-100,Math.min(100,rev?-p:p)));
+    const use=port===0?cfg.useA:cfg.useB, rev=port===0?cfg.revA:cfg.revB, trim=(port===0?cfg.trimA:cfg.trimB)/100;
+    if(ok&&use)motor(port,Math.max(-100,Math.min(100,Math.round((rev?-p:p)*trim))));
   });
   lastSent=p;lastSendAt=performance.now();
 }
@@ -403,6 +405,7 @@ function openSheet(id){$(id).classList.add("open");if(id==="setSheet")fillSettin
 function closeSheet(id){$(id).classList.remove("open")}
 function fillSettings(){
   ["useA","useB","revA","revB","chuff"].forEach(k=>$(k).checked=!!cfg[k]);
+  ["trimA","trimB"].forEach(k=>{$(k).value=cfg[k];$(k+"V").textContent=cfg[k]+"%"});
   $("minP").value=cfg.min;$("maxP").value=cfg.max;$("minV").textContent=cfg.min+"%";$("maxV").textContent=cfg.max+"%";
   document.querySelectorAll("#accel button").forEach(b=>b.classList.toggle("on",b.dataset.a===cfg.accel));
   $("disc").disabled=$("off").disabled=state!=="on";
@@ -414,6 +417,7 @@ function fillSettings(){
   if((k==="useB"&&was.useB&&!cfg.useB)&&state==="on")motor(1,0);
   lastSent=null;chuffSync();
 }));
+["trimA","trimB"].forEach(k=>$(k).addEventListener("input",()=>{cfg[k]=+$(k).value;$(k+"V").textContent=cfg[k]+"%";save();lastSent=null}));
 $("minP").addEventListener("input",()=>{cfg.min=+$("minP").value;if(cfg.max<cfg.min+10){cfg.max=Math.min(100,cfg.min+10);$("maxP").value=cfg.max;$("maxV").textContent=cfg.max+"%"}$("minV").textContent=cfg.min+"%";save()});
 $("maxP").addEventListener("input",()=>{cfg.max=+$("maxP").value;if(cfg.min>cfg.max-10){cfg.min=Math.max(15,cfg.max-10);$("minP").value=cfg.min;$("minV").textContent=cfg.min+"%"}$("maxV").textContent=cfg.max+"%";save()});
 document.querySelectorAll("#accel button").forEach(b=>b.addEventListener("click",()=>{cfg.accel=b.dataset.a;save();fillSettings()}));

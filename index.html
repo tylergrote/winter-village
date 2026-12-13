@@ -43,13 +43,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #9fd0ff;outline-offse
 .pill{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#1f8a52,var(--btn) 60%,var(--btn2));color:var(--gold);font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .pill svg{width:20px;height:20px}.pill.on{background:radial-gradient(circle at 35% 30%,#f2d06b,#d9a92e 60%,#a87a12);color:#4a2200}
 .pill:active{transform:scale(.95)}
-#nightBtn[aria-pressed=true]{background:#20305a;color:#f6d37a}
+#nightBtn{position:relative}#nightBtn b{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#3a2200;font:700 12px/20px Fredoka,system-ui,sans-serif;display:none}#nightBtn[data-mode=auto] b{display:block}
 @media (max-width:620px){.pill span{display:none}.pill{padding:0 12px}}
 .batt{position:fixed;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 74px));transform:translateX(-50%);z-index:6;display:none;max-width:min(92vw,560px);padding:10px 16px;border-radius:14px;border:0;background:#ffb020;color:#3a2200;font:600 15px Fredoka,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);text-align:center}
 .batt.show{display:block}.batt.vlow{background:#e0243f;color:#fff}
-body.night{background:linear-gradient(180deg,#02060f 0%,#071833 55%,#0e284a 100%)}
-body.night::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.85;background-image:radial-gradient(1.6px 1.6px at 8% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 6%,#fff,transparent),radial-gradient(1.8px 1.8px at 37% 15%,#fff,transparent),radial-gradient(1.2px 1.2px at 54% 8%,#fff,transparent),radial-gradient(1.6px 1.6px at 68% 4%,#fff,transparent),radial-gradient(1.2px 1.2px at 81% 13%,#fff,transparent),radial-gradient(1.8px 1.8px at 93% 7%,#fff,transparent),radial-gradient(1.2px 1.2px at 15% 24%,#fff,transparent),radial-gradient(1.4px 1.4px at 61% 22%,#fff,transparent),radial-gradient(1.2px 1.2px at 88% 26%,#fff,transparent)}
-body.night .pic>img{filter:brightness(.45) saturate(1.1) drop-shadow(0 14px 22px rgba(0,0,0,.38))}
+:root{--nf:0}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:linear-gradient(180deg,#02060f 0%,#071833 55%,#0e284a 100%);opacity:var(--nf)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:calc(var(--nf) * .85);background-image:radial-gradient(1.6px 1.6px at 8% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 22% 6%,#fff,transparent),radial-gradient(1.8px 1.8px at 37% 15%,#fff,transparent),radial-gradient(1.2px 1.2px at 54% 8%,#fff,transparent),radial-gradient(1.6px 1.6px at 68% 4%,#fff,transparent),radial-gradient(1.2px 1.2px at 81% 13%,#fff,transparent),radial-gradient(1.8px 1.8px at 93% 7%,#fff,transparent),radial-gradient(1.2px 1.2px at 15% 24%,#fff,transparent),radial-gradient(1.4px 1.4px at 61% 22%,#fff,transparent),radial-gradient(1.2px 1.2px at 88% 26%,#fff,transparent)}
+#pic>img{filter:brightness(calc(1 - var(--nf) * .55)) drop-shadow(0 14px 22px rgba(0,0,0,.38))}
 .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top h1{margin:0 auto;font-size:clamp(20px,2.6vw,32px);font-weight:600;line-height:1.05;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap}
 @media (max-width:620px){.top h1{display:none}.chip{max-width:none;margin-right:auto}}
@@ -62,7 +63,7 @@ body.night .pic>img{filter:brightness(.45) saturate(1.1) drop-shadow(0 14px 22px
     <div class="chip" id="chip" role="status" aria-live="polite"><i></i><span id="status">Not connected</span></div>
     <h1>Grote Winter Village</h1>
     <button class="pill" id="showBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span>Holiday show</span></button>
-    <button class="round" id="nightBtn" aria-label="Night mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
+    <button class="round" id="nightBtn" aria-label="Day and night: automatic"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><b>A</b></button>
     <button class="round" id="gear" aria-label="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -4081,10 +4082,10 @@ three/build/three.module.js:
 {
 const $=id=>document.getElementById(id);
 const SVC="00001623-1212-efde-1623-785feabcd123",CHR="00001624-1212-efde-1623-785feabcd123";
-const N=8,PORTS=[0,1],KEY="wv-train-controller-v1",VERSION=8;
+const N=8,PORTS=[0,1],KEY="wv-train-controller-v1",VERSION=9;
 const RATES={gentle:30,normal:65,quick:220};
 const TYPES={1:"Motor",2:"Train motor",8:"Lights",0x26:"Medium motor",0x27:"Boost motor",0x2e:"Large motor",0x2f:"XL motor",0x30:"Angular motor",0x31:"Angular motor",0x25:"Color sensor"};
-const DEF={night:false,useA:true,useB:true,revA:false,revB:false,trimA:100,trimB:100,min:30,max:80,accel:"normal",chug:true,scr:100,scrFlip:false};
+const DEF={nightMode:"auto",useA:true,useB:true,revA:false,revB:false,trimA:100,trimB:100,min:30,max:80,accel:"normal",chug:true,scr:100,scrFlip:false};
 let cfg=Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")for(const k in DEF)if(typeof s[k]===typeof DEF[k])cfg[k]=s[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
@@ -4463,7 +4464,7 @@ const readyT=setInterval(()=>{
     if(window.__T&&window.__trainMeshes){bakeReady=true;needBake=true}
     if(window.__Qd)window.__Qd();
     dirty=4;
-    setTimeout(()=>{live=true;$("pic").classList.add("live");applyNight()},250);
+    setTimeout(()=>{live=true;$("pic").classList.add("live");applyNight(true)},250);
   }catch(e){}
 },300);
 setInterval(()=>{
@@ -4530,7 +4531,7 @@ $("stop").addEventListener("click",()=>{audio();if(show)endShow(false);const mov
   wb.addEventListener("click",e=>{if(e.detail===0&&audio())toot(.9)});}
 $("cross").addEventListener("click",crossing);
 $("showBtn").addEventListener("click",()=>{audio();show?endShow(true):startShow()});
-$("nightBtn").addEventListener("click",()=>{cfg.night=!cfg.night;save();applyNight()});
+$("nightBtn").addEventListener("click",()=>{const order=["auto","night","day"];cfg.nightMode=order[(order.indexOf(cfg.nightMode||"auto")+1)%3];save();applyNight(true);toast(cfg.nightMode==="auto"?"Day and night: automatic. Night comes after sunset.":cfg.nightMode==="night"?"Night mode, until you tap again":"Day mode, until you tap again")});
 $("batt").addEventListener("click",()=>{battHidden=battTier;$("batt").classList.remove("show")});
 $("bell").addEventListener("click",bell);
 $("steam").addEventListener("click",steam);
@@ -4611,22 +4612,40 @@ function egg(e){
   setTimeout(()=>say(e.say,e.p,e.r),e.fx==="chime"?900:250);
 }
 
-/* ---------- night mode: dim the lights, light up the windows, lamps and string lights ---------- */
-function applyNight(){
-  const on=!!cfg.night;document.body.classList.toggle("night",on);$("nightBtn").setAttribute("aria-pressed",on?"true":"false");
-  const sc=window.__scene;if(!sc||!live)return;
+/* ---------- day and night: follows the sun (Houston area) unless set to day or night ---------- */
+function sunTimes(d){
+  const lat=30,lon=-95,r=Math.PI/180,base=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),day=Math.round((base-Date.UTC(d.getFullYear(),0,1))/864e5)+1,g=2*Math.PI/365*(day-.5);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*r)/(Math.cos(lat*r)*Math.cos(dec))-Math.tan(lat*r)*Math.tan(dec))/r,noon=720-4*lon-eq;
+  return [base+(noon-4*ha)*6e4,base+(noon+4*ha)*6e4];
+}
+function nightNow(){
+  if(cfg.nightMode==="night")return 1;if(cfg.nightMode==="day")return 0;
+  const t=Date.now(),[rise,set]=sunTimes(new Date()),M=6e4;
+  if(t<rise-25*M)return 1;if(t<rise+15*M)return (rise+15*M-t)/(40*M);
+  if(t<set-15*M)return 0;if(t<set+25*M)return (t-(set-15*M))/(40*M);return 1;
+}
+let curF=-1;
+function applyNight(force){
+  const f=Math.round(nightNow()*20)/20,mode=cfg.nightMode||"auto",nb=$("nightBtn");
+  document.documentElement.style.setProperty("--nf",f);
+  nb.setAttribute("aria-label","Day and night: "+(mode==="auto"?"automatic, follows the sun":mode));
+  nb.dataset.mode=mode;nb.querySelector(".moon").style.display=f>=.5?"":"none";nb.querySelector(".sun").style.display=f>=.5?"none":"";
+  const sc=window.__scene;if(!sc||!live||(!force&&f===curF))return;curF=f;
   sc.traverse(o=>{
-    if(o.isLight){if(o.userData.di==null)o.userData.di=o.intensity;o.intensity=o.userData.di*(on?.25:1)}
+    if(o.isLight){if(o.userData.di==null)o.userData.di=o.intensity;o.intensity=o.userData.di*(1-.75*f)}
     if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
       if(!m||!m.emissive)return;if(m.userData.de==null){m.userData.de=m.emissive.getHex();m.userData.dei=m.emissiveIntensity}
-      if(on&&m.transparent&&m.opacity<1){const c=m.color;if(c.r>.75&&c.g>.75&&c.b>.75)m.emissive.setHex(0xffc66b);else m.emissive.copy(c);m.emissiveIntensity=1.6}
+      if(f>0&&m.transparent&&m.opacity<1){const c=m.color;if(c.r>.75&&c.g>.75&&c.b>.75)m.emissive.setHex(0xffc66b);else m.emissive.copy(c);m.emissiveIntensity=1.6*f}
       else{m.emissive.setHex(m.userData.de);m.emissiveIntensity=m.userData.dei}
     });
   });
-  if(sc.userData.ei==null)sc.userData.ei=sc.environmentIntensity;sc.environmentIntensity=sc.userData.ei*(on?.3:1);
+  if(sc.userData.ei==null)sc.userData.ei=sc.environmentIntensity;sc.environmentIntensity=sc.userData.ei*(1-.7*f);
   needBake=true;dirty=4;
 }
 applyNight();
+setInterval(()=>applyNight(),60000);
 
 /* ---------- tell him when a newer copy is on the site ---------- */
 function checkUpdate(){
